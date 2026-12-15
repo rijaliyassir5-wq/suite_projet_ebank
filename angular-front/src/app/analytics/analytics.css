@@ -1,0 +1,15 @@
+.stat {
+  background: linear-gradient(145deg, #f7fafc, #eef2f7);
+  border: 1px solid #d9e2ec;
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+}
+.stat .label {
+  color: #627d98;
+  font-size: 0.85rem;
+}
+.stat .value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #102a43;
+}

@@ -1,0 +1,74 @@
+{
+  "realm": "ebank",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "editUsernameAllowed": false,
+  "roles": {
+    "realm": [
+      { "name": "CLIENT", "description": "Client bancaire" },
+      { "name": "CONSEILLER", "description": "Conseiller bancaire" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "angular-front",
+      "name": "Angular Front",
+      "enabled": true,
+      "publicClient": true,
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "redirectUris": [
+        "http://localhost:4200/*"
+      ],
+      "webOrigins": [
+        "http://localhost:4200",
+        "+"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocol": "openid-connect"
+    },
+    {
+      "clientId": "gateway-service",
+      "name": "API Gateway",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "gateway-secret",
+      "serviceAccountsEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": true,
+      "bearerOnly": false,
+      "protocol": "openid-connect"
+    }
+  ],
+  "users": [
+    {
+      "username": "client1",
+      "enabled": true,
+      "email": "client1@ebank.local",
+      "firstName": "Ali",
+      "lastName": "Client",
+      "credentials": [
+        { "type": "password", "value": "client", "temporary": false }
+      ],
+      "realmRoles": ["CLIENT"]
+    },
+    {
+      "username": "conseiller1",
+      "enabled": true,
+      "email": "conseiller1@ebank.local",
+      "firstName": "Sara",
+      "lastName": "Conseiller",
+      "credentials": [
+        { "type": "password", "value": "conseiller", "temporary": false }
+      ],
+      "realmRoles": ["CONSEILLER", "CLIENT"]
+    }
+  ]
+}

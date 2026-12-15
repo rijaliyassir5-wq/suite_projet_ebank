@@ -1,0 +1,2 @@
+# Copier ce fichier en application-local.properties et coller ta clé :
+spring.ai.openai.api-key=sk-TON_CLE_ICI

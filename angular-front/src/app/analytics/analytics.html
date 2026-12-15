@@ -1,0 +1,41 @@
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Analytics (Conseiller)</h2>
+    <button class="btn btn-outline-primary btn-sm" (click)="refresh()">Rafraîchir</button>
+  </div>
+
+  @if (dashboard$ | async; as state) {
+    @if (state.error) {
+      <div class="alert alert-warning">{{ state.error }}</div>
+    }
+    @if (state.dashboard) {
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <div class="stat">
+            <div class="label">Événements comptes</div>
+            <div class="value">{{ state.dashboard['totalEvents'] ?? 0 }}</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="stat">
+            <div class="label">Solde observé</div>
+            <div class="value">{{ (state.dashboard['totalBalanceObserved'] | number:'1.0-0') || 0 }}</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="stat">
+            <div class="label">Crédits suivis</div>
+            <div class="value">{{ state.dashboard['creditCount'] ?? 0 }}</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="stat">
+            <div class="label">Montant crédits</div>
+            <div class="value">{{ (state.dashboard['totalCreditAmount'] | number:'1.0-0') || 0 }}</div>
+          </div>
+        </div>
+      </div>
+      <pre class="bg-light p-3 rounded">{{ state.dashboard | json }}</pre>
+    }
+  }
+</div>

@@ -1,0 +1,37 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container-fluid">
+    <a class="navbar-brand" routerLink="/accounts">EBank</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/accounts" routerLinkActive="active">Comptes</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/credits" routerLinkActive="active">Crédits</a>
+        </li>
+        @if (auth.isConseiller()) {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/analytics" routerLinkActive="active">Analytics</a>
+          </li>
+        }
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/bot" routerLinkActive="active">Assistant IA</a>
+        </li>
+      </ul>
+      <div class="d-flex align-items-center gap-2">
+        <span class="text-light small">Rôle (démo / Keycloak)</span>
+        <select class="form-select form-select-sm w-auto"
+                [value]="auth.role()"
+                (change)="setRole($any($event.target).value)">
+          <option value="CLIENT">Client</option>
+          <option value="CONSEILLER">Conseiller</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</nav>
+<router-outlet></router-outlet>

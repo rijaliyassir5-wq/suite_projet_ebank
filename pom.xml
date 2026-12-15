@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>org.sid</groupId>
+    <artifactId>ebank-ms-app</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
+    <name>ebank-ms-app</name>
+    <description>EBank Microservices - Spring Cloud + Spring AI + MCP</description>
+
+    <modules>
+        <module>bank-account-service</module>
+        <module>config-service</module>
+        <module>discovery-service</module>
+        <module>customer-service</module>
+        <module>ebank-service</module>
+        <module>credit-service</module>
+        <module>analytics-service</module>
+        <module>gateway-service</module>
+        <module>ebank-bot</module>
+    </modules>
+</project>

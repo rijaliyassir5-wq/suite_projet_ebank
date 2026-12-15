@@ -1,0 +1,29 @@
+type CompteResponseDTO {
+    id: ID!
+    createdAt: String
+    balance: Float
+    currency: String
+    type: TypeCompte
+}
+
+input CompteRequestDTO {
+    balance: Float
+    currency: String
+    type: TypeCompte
+}
+
+enum TypeCompte {
+    COURANT
+    EPARGNE
+}
+
+type Query {
+    accountsList: [CompteResponseDTO]
+    accountById(id: String): CompteResponseDTO
+}
+
+type Mutation {
+    addAccount(account: CompteRequestDTO): CompteResponseDTO
+    updateAccount(id: String, account: CompteRequestDTO): CompteResponseDTO
+    deleteAccount(id: String): Boolean
+}

@@ -1,0 +1,80 @@
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Crédits</h2>
+    <button class="btn btn-outline-primary btn-sm" (click)="refresh()">Rafraîchir</button>
+  </div>
+
+  @if (credits$ | async; as state) {
+    @if (state.error) {
+      <div class="alert alert-warning">{{ state.error }}</div>
+    }
+
+    <div class="row g-3 mb-4">
+      <div class="col-md-2">
+        <label class="form-label">Client ID</label>
+        <input class="form-control" type="number" [(ngModel)]="form.customerId" />
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Montant</label>
+        <input class="form-control" type="number" [(ngModel)]="form.amount" />
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Taux %</label>
+        <input class="form-control" type="number" [(ngModel)]="form.interestRate" />
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Durée (mois)</label>
+        <input class="form-control" type="number" [(ngModel)]="form.durationMonths" />
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Type</label>
+        <select class="form-select" [(ngModel)]="form.type">
+          <option value="PERSONNEL">PERSONNEL</option>
+          <option value="IMMOBILIER">IMMOBILIER</option>
+          <option value="AUTO">AUTO</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-flex align-items-end">
+        <button class="btn btn-primary w-100" (click)="requestCredit()">Demander</button>
+      </div>
+    </div>
+
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Client</th>
+          <th>Type</th>
+          <th>Montant</th>
+          <th>Taux</th>
+          <th>Durée</th>
+          <th>Statut</th>
+          <th>Date</th>
+          @if (auth.isConseiller()) {
+            <th>Actions</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of state.credits; track c.id) {
+          <tr>
+            <td>{{ c.id }}</td>
+            <td>{{ c.customerId }}</td>
+            <td>{{ c.type }}</td>
+            <td>{{ c.amount | number: '1.0-2' }}</td>
+            <td>{{ c.interestRate }}%</td>
+            <td>{{ c.durationMonths }}</td>
+            <td><span class="badge text-bg-secondary">{{ c.status }}</span></td>
+            <td>{{ c.createdAt | date: 'short' }}</td>
+            @if (auth.isConseiller()) {
+              <td class="text-nowrap">
+                <button class="btn btn-success btn-sm me-1" (click)="approve(c.id)" [disabled]="c.status !== 'PENDING'">OK</button>
+                <button class="btn btn-danger btn-sm" (click)="reject(c.id)" [disabled]="c.status !== 'PENDING'">KO</button>
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>
