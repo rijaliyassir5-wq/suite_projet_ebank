@@ -17,6 +17,7 @@ export class BotUi {
   errorMessage: string | null = null;
 
   readonly loadservice = inject(Loading);
+  private readonly conversationId = crypto.randomUUID();
 
   askAgent(): void {
     const query = this.query.trim();
@@ -27,7 +28,7 @@ export class BotUi {
     this.response$ = null;
     this.errorMessage = null;
     this.loadservice.setLoading();
-    const params = new URLSearchParams({ query });
+    const params = new URLSearchParams({ query, conversationId: this.conversationId });
     this.response$ = new Observable<string>((subscriber) => {
       const abortController = new AbortController();
       let responseText = '';

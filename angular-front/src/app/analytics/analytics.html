@@ -13,25 +13,25 @@
         <div class="col-md-3">
           <div class="stat">
             <div class="label">Événements comptes</div>
-            <div class="value">{{ state.dashboard['totalEvents'] ?? 0 }}</div>
+            <div class="value">{{ state.dashboard.totalEvents }}</div>
           </div>
         </div>
         <div class="col-md-3">
           <div class="stat">
             <div class="label">Solde observé</div>
-            <div class="value">{{ (state.dashboard['totalBalanceObserved'] | number:'1.0-0') || 0 }}</div>
+            <div class="value">{{ state.dashboard.totalBalanceObserved | number:'1.0-0' }}</div>
           </div>
         </div>
         <div class="col-md-3">
           <div class="stat">
             <div class="label">Crédits suivis</div>
-            <div class="value">{{ state.dashboard['creditCount'] ?? 0 }}</div>
+            <div class="value">{{ state.dashboard.creditCount }}</div>
           </div>
         </div>
         <div class="col-md-3">
           <div class="stat">
             <div class="label">Montant crédits</div>
-            <div class="value">{{ (state.dashboard['totalCreditAmount'] | number:'1.0-0') || 0 }}</div>
+            <div class="value">{{ state.dashboard.totalCreditAmount | number:'1.0-0' }}</div>
           </div>
         </div>
       </div>

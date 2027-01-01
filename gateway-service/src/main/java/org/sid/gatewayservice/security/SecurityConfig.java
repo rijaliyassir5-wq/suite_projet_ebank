@@ -25,7 +25,11 @@ public class SecurityConfig {
         http.authorizeExchange(ex -> ex
                         .pathMatchers(HttpMethod.OPTIONS).permitAll()
                         .pathMatchers("/actuator/**").permitAll()
+                        // Internal endpoints: MCP tools skip the role checks below, H2 exposes the database.
+                        .pathMatchers("/*/mcp/**", "/*/h2-console/**").denyAll()
                         .pathMatchers("/analytics-service/**").hasRole("CONSEILLER")
+                        // The assistant can read every customer and approve credits.
+                        .pathMatchers("/ebank-bot/**").hasRole("CONSEILLER")
                         .pathMatchers(HttpMethod.PUT, "/credit-service/credits/*/approve").hasRole("CONSEILLER")
                         .pathMatchers(HttpMethod.PUT, "/credit-service/credits/*/reject").hasRole("CONSEILLER")
                         .anyExchange().authenticated())

@@ -3,7 +3,6 @@ package org.sid.ebankbot.agents;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
-import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
@@ -27,10 +26,6 @@ public class EbankAiAgent {
                 .build();
     }
 
-    public String chat(String query) {
-        return chat(query, "C1");
-    }
-
     public String chat(String query, String conversationId) {
         return chatClient.prompt()
                 .user(query)
@@ -39,28 +34,10 @@ public class EbankAiAgent {
                 .content();
     }
 
-    public String chat(Prompt prompt) {
-        return chatClient.prompt(prompt)
-                .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, "C1"))
-                .call()
-                .content();
-    }
-
-    public Flux<String> chatStream(String query) {
-        return chatStream(query, "C1");
-    }
-
     public Flux<String> chatStream(String query, String conversationId) {
         return chatClient.prompt()
                 .user(query)
                 .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, conversationId))
-                .stream()
-                .content();
-    }
-
-    public Flux<String> chatStream(Prompt prompt) {
-        return chatClient.prompt(prompt)
-                .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, "C1"))
                 .stream()
                 .content();
     }

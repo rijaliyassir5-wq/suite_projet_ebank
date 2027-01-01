@@ -1,11 +1,11 @@
 package org.sid.ebankservice.kafka;
 
 import org.sid.ebankservice.entities.BankAccount;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 @Component
-@ConditionalOnMissingBean(AccountEventPublisher.class)
+@ConditionalOnProperty(name = "ebank.kafka.enabled", havingValue = "false", matchIfMissing = true)
 public class NoOpAccountEventPublisher implements AccountEventPublisher {
     @Override
     public void publish(String eventType, BankAccount account) {

@@ -7,7 +7,9 @@ import org.sid.ebankservice.model.Customer;
 import org.sid.ebankservice.repositories.BankAccountRepository;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Date;
 import java.util.List;
@@ -36,7 +38,7 @@ public class EbankService {
     @Tool(description = "Get bank account by ID")
     public BankAccount findBankAccountById(@ToolParam(description = "Bank account ID") String id) {
         BankAccount bankAccount = bankAccountRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Account not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Account not found"));
         bankAccount.setCustomer(customerRestClient.getCustomerById(bankAccount.getCustomerId()));
         return bankAccount;
     }
@@ -46,25 +48,18 @@ public class EbankService {
         return bankAccountRepository.findByCustomerId(customerId);
     }
 
-    @Tool(description = "Save a bank account. Provide balance, type (CURRENT or SAVING) and customerId")
+    @Tool(description = "Create a bank account. Provide balance, type (CURRENT or SAVING) and customerId")
     public BankAccount saveBankAccount(@ToolParam(description = "Bank account with balance, type and customerId") BankAccount account) {
-        try {
-            Customer customer = customerRestClient.getCustomerById(account.getCustomerId());
-            if (customer == null || "Not available".equals(customer.getName())) {
-                throw new RuntimeException("Customer not found");
-            }
-        } catch (Exception e) {
-            throw new RuntimeException(e.getMessage());
+        Customer customer = customerRestClient.getCustomerById(account.getCustomerId());
+        if (customer == null || "Not available".equals(customer.getName())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Customer not found, or customer-service unavailable");
         }
-        boolean created = account.getId() == null || account.getId().isBlank();
-        if (created) {
-            account.setId(UUID.randomUUID().toString());
-        }
-        if (account.getCreatedAt() == null) {
-            account.setCreatedAt(new Date());
-        }
+        // Always a new account: a caller-supplied id would overwrite an existing balance.
+        account.setId(UUID.randomUUID().toString());
+        account.setCreatedAt(new Date());
         BankAccount saved = bankAccountRepository.save(account);
-        accountEventPublisher.publish(created ? "ACCOUNT_CREATED" : "ACCOUNT_UPDATED", saved);
+        accountEventPublisher.publish("ACCOUNT_CREATED", saved);
         return saved;
     }
 }

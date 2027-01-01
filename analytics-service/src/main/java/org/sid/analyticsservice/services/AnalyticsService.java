@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -36,7 +37,14 @@ public class AnalyticsService {
                         LinkedHashMap::new,
                         Collectors.counting()));
 
-        double totalBalanceObserved = events.stream().mapToDouble(AccountEventStat::getBalance).sum();
+        // An account can have several events: only its latest balance counts.
+        Map<String, AccountEventStat> latestByAccount = events.stream()
+                .collect(Collectors.toMap(
+                        e -> String.valueOf(e.getAccountId()),
+                        Function.identity(),
+                        (a, b) -> a.getId() > b.getId() ? a : b));
+        double totalBalanceObserved = latestByAccount.values().stream()
+                .mapToDouble(AccountEventStat::getBalance).sum();
         double totalCreditAmount = credits.stream().mapToDouble(CreditStatSnapshot::getAmount).sum();
 
         Map<String, Object> dashboard = new HashMap<>();
@@ -59,7 +67,11 @@ public class AnalyticsService {
         return creditStatSnapshotRepository.findAll();
     }
 
+    /** Keeps one snapshot per credit, so a status change does not count the credit again. */
     public CreditStatSnapshot recordCreditSnapshot(CreditStatSnapshot snapshot) {
+        snapshot.setId(creditStatSnapshotRepository.findFirstByCreditId(snapshot.getCreditId())
+                .map(CreditStatSnapshot::getId)
+                .orElse(null));
         if (snapshot.getReceivedAt() == null) {
             snapshot.setReceivedAt(new java.util.Date());
         }
