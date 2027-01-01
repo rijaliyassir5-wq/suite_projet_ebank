@@ -1,5 +1,5 @@
-import { Component, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { Component, inject, signal } from '@angular/core';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { AsyncPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { catchError, map, of, startWith, Subject, switchMap } from 'rxjs';
@@ -46,25 +46,31 @@ export class Credits {
     ),
   );
 
+  /** Why the last request, approval or rejection was refused. */
+  readonly actionError = signal<string | null>(null);
+
+  private readonly afterAction = {
+    next: () => {
+      this.actionError.set(null);
+      this.refresh();
+    },
+    error: (error: HttpErrorResponse) =>
+      this.actionError.set(error.error?.detail ?? "L'opération a échoué. Réessayez."),
+  };
+
   refresh(): void {
     this.reload.next();
   }
 
   requestCredit(): void {
-    this.http.post<Credit>('http://localhost:9999/credit-service/credits', this.form).subscribe({
-      next: () => this.refresh(),
-    });
+    this.http.post<Credit>('http://localhost:9999/credit-service/credits', this.form).subscribe(this.afterAction);
   }
 
   approve(id: number): void {
-    this.http.put(`http://localhost:9999/credit-service/credits/${id}/approve`, {}).subscribe({
-      next: () => this.refresh(),
-    });
+    this.http.put(`http://localhost:9999/credit-service/credits/${id}/approve`, {}).subscribe(this.afterAction);
   }
 
   reject(id: number): void {
-    this.http.put(`http://localhost:9999/credit-service/credits/${id}/reject`, {}).subscribe({
-      next: () => this.refresh(),
-    });
+    this.http.put(`http://localhost:9999/credit-service/credits/${id}/reject`, {}).subscribe(this.afterAction);
   }
 }

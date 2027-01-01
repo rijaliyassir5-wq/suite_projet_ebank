@@ -34,7 +34,7 @@ Telegram ──► Bot API ──► Chatbot IA ──► MCP ──► Crédit 
 ## Démarrage rapide (sans Kafka / Keycloak)
 
 ```powershell
-cd c:\Users\anasl\Desktop\projet_jee_2
+cd suite_projet_ebank
 
 .\mvnw.cmd -pl discovery-service spring-boot:run
 .\mvnw.cmd -pl customer-service spring-boot:run
@@ -46,8 +46,11 @@ cd c:\Users\anasl\Desktop\projet_jee_2
 # optionnel : .\mvnw.cmd -pl config-service spring-boot:run
 
 cd angular-front
+npm install
 npm start
 ```
+
+Sous Linux / macOS, remplacer `.\mvnw.cmd` par `./mvnw`. Chaque service se lance dans son propre terminal.
 
 Angular : http://localhost:4200 — bascule **Client / Conseiller** dans la barre de navigation.
 
@@ -70,6 +73,17 @@ Gateway sécurisé (JWT Keycloak) :
 .\mvnw.cmd -pl gateway-service spring-boot:run -Dspring-boot.run.profiles=secured
 ```
 
+Règles appliquées en mode sécurisé :
+
+- approuver / rejeter un crédit, Analytics et l'assistant IA : **CONSEILLER** uniquement ;
+- outils MCP et consoles H2 : inaccessibles via la gateway ;
+- le reste : tout utilisateur connecté.
+
+> **Limites actuelles** : le front Angular n'envoie pas encore de jeton Keycloak
+> (le sélecteur Client / Conseiller est une démo), il ne fonctionne donc qu'avec la
+> gateway non sécurisée. Un CLIENT connecté voit encore les comptes et crédits de
+> tous les clients. Les services restent joignables directement sur leurs ports.
+
 Comptes Keycloak (realm `ebank`) :
 
 | User | Password | Rôles |
@@ -79,6 +93,13 @@ Comptes Keycloak (realm `ebank`) :
 | admin (console) | admin | — |
 
 Console Keycloak : http://localhost:8080
+
+## Tests automatisés
+
+```bash
+./mvnw test
+cd angular-front && npm test -- --watch=false
+```
 
 ## Tests utiles
 

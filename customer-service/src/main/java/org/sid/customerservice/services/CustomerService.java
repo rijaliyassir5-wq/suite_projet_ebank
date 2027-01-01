@@ -4,7 +4,9 @@ import org.sid.customerservice.entities.Customer;
 import org.sid.customerservice.repositories.CustomerRepository;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -24,7 +26,7 @@ public class CustomerService {
     @Tool(description = "Find customer by ID")
     public Customer findCustomerById(@ToolParam(description = "Customer ID") Long id) {
         return customerRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Customer not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found"));
     }
 
     @Tool(description = "Save a new customer (name and email)")
