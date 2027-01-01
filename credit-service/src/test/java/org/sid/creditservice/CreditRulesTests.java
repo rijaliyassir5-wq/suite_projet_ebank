@@ -71,6 +71,28 @@ class CreditRulesTests {
         assertThat(credits.count()).isEqualTo(before);
     }
 
+    /** The gateway sends X-Customer-Id for a client, and nothing for an adviser. */
+    @Test
+    void aClientOnlySeesTheirOwnCredits() throws Exception {
+        Long theirs = credits.save(Credit.builder().customerId(501L).status("PENDING").build()).getId();
+        Long other = credits.save(Credit.builder().customerId(502L).status("PENDING").build()).getId();
+
+        mvc.perform(get("/credits").header("X-Customer-Id", 501))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(theirs));
+        mvc.perform(get("/credits/" + theirs).header("X-Customer-Id", 501)).andExpect(status().isOk());
+        mvc.perform(get("/credits/" + other).header("X-Customer-Id", 501)).andExpect(status().isNotFound());
+        mvc.perform(get("/credits/customer/502").header("X-Customer-Id", 501)).andExpect(status().isNotFound());
+        mvc.perform(get("/credits/" + other)).andExpect(status().isOk());
+    }
+
+    @Test
+    void aClientCanOnlyRequestACreditForThemselves() throws Exception {
+        mvc.perform(request("1", "10000", "4.5", "24", "AUTO").header("X-Customer-Id", 503))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.customerId").value(503));
+    }
+
     private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder request(
             String customer, String amount, String rate, String months, String type) {
         return post("/credits").contentType(MediaType.APPLICATION_JSON).content("""

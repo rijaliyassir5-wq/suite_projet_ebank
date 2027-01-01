@@ -16,6 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(properties = "eureka.client.enabled=false")
@@ -47,6 +48,21 @@ class AccountRulesTests {
         mvc.perform(post("/accounts").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"balance\":10,\"type\":\"SAVING\",\"customerId\":99}"))
                 .andExpect(status().isBadRequest());
+    }
+
+    /** The gateway sends X-Customer-Id for a client, and nothing for an adviser. */
+    @Test
+    void aClientOnlySeesTheirOwnAccounts() throws Exception {
+        String own = accounts.findByCustomerId(2L).get(0).getId();
+        String other = accounts.findByCustomerId(3L).get(0).getId();
+
+        mvc.perform(get("/accounts").header("X-Customer-Id", 2))
+                .andExpect(jsonPath("$.length()").value(5))
+                .andExpect(jsonPath("$[?(@.customerId != 2)]").isEmpty());
+        mvc.perform(get("/accounts/" + own).header("X-Customer-Id", 2)).andExpect(status().isOk());
+        mvc.perform(get("/accounts/" + other).header("X-Customer-Id", 2)).andExpect(status().isNotFound());
+        mvc.perform(get("/accounts/customer/3").header("X-Customer-Id", 2)).andExpect(status().isNotFound());
+        mvc.perform(get("/accounts/" + other)).andExpect(status().isOk());
     }
 
     @Test

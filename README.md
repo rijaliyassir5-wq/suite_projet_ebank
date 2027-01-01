@@ -73,22 +73,45 @@ Gateway sécurisé (JWT Keycloak) :
 .\mvnw.cmd -pl gateway-service spring-boot:run -Dspring-boot.run.profiles=secured
 ```
 
+Front avec connexion Keycloak (au lieu de `npm start`) :
+
+```powershell
+cd angular-front
+npm run start:secured
+```
+
+Le front et la gateway doivent être dans le même mode : `npm start` avec la gateway
+normale (démo, rôle choisi dans la barre de navigation), `npm run start:secured` avec
+le profil `secured`.
+
 Règles appliquées en mode sécurisé :
 
-- approuver / rejeter un crédit, Analytics et l'assistant IA : **CONSEILLER** uniquement ;
-- outils MCP et consoles H2 : inaccessibles via la gateway ;
-- le reste : tout utilisateur connecté.
+- **CLIENT** : consulte ses propres comptes et crédits, et demande un crédit pour lui-même ;
+- **CONSEILLER** : tout, dont approuver / rejeter un crédit, Analytics et l'assistant IA ;
+- outils MCP et consoles H2 : inaccessibles via la gateway.
 
-> **Limites actuelles** : le front Angular n'envoie pas encore de jeton Keycloak
-> (le sélecteur Client / Conseiller est une démo), il ne fonctionne donc qu'avec la
-> gateway non sécurisée. Un CLIENT connecté voit encore les comptes et crédits de
-> tous les clients. Les services restent joignables directement sur leurs ports.
+Chaque CLIENT est relié à un client EBank par l'attribut `customerId` de son compte
+Keycloak, modifiable uniquement par un administrateur. Pour un nouvel utilisateur,
+renseignez-le dans la console, sinon la gateway refuse ses demandes. La gateway le
+transmet aux services dans l'en-tête `X-Customer-Id`.
+
+> **Limite actuelle** : les services ne vérifient pas eux-mêmes le jeton. Seule la
+> gateway (9999) doit être accessible aux utilisateurs, pas les ports 8056 à 8060.
+
+Keycloak n'importe le realm que s'il n'existe pas encore. Après une mise à jour de
+`docker/keycloak/ebank-realm.json`, recréez le conteneur (les utilisateurs ajoutés à la
+main sont perdus) :
+
+```powershell
+docker compose up -d --force-recreate keycloak
+```
 
 Comptes Keycloak (realm `ebank`) :
 
 | User | Password | Rôles |
 |------|----------|--------|
-| client1 | client | CLIENT |
+| client1 | client | CLIENT (client n° 1) |
+| client2 | client | CLIENT (client n° 2) |
 | conseiller1 | conseiller | CONSEILLER, CLIENT |
 | admin (console) | admin | — |
 

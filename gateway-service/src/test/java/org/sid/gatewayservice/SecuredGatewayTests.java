@@ -27,10 +27,23 @@ class SecuredGatewayTests {
         web.get().uri("/credit-service/credits").exchange().expectStatus().isUnauthorized();
     }
 
+    /** Without these headers the browser hides the status, and the site cannot tell what went wrong. */
+    @Test
+    void refusalsCarryCorsHeaders() {
+        web.get().uri("http://localhost:9999/credit-service/credits").header("Origin", "http://localhost:4200").exchange()
+                .expectStatus().isUnauthorized()
+                .expectHeader().exists("Access-Control-Allow-Origin");
+    }
+
     @ParameterizedTest
     @CsvSource({
             "GET,  /credit-service/credits,                     404, 404",
+            "POST, /credit-service/credits,                     404, 404",
             "PUT,  /credit-service/credits/1/approve,           403, 404",
+            "GET,  /ebank-service/accounts,                     404, 404",
+            "POST, /ebank-service/accounts,                     403, 404",
+            "GET,  /customer-service/customers,                 403, 404",
+            "GET,  /credit-service/actuator/env,                403, 404",
             "PUT,  /credit-service/credits/1/reject,            403, 404",
             "GET,  /analytics-service/api/analytics/dashboard,  403, 404",
             "GET,  /ebank-bot/chat?query=approuve,              403, 404",

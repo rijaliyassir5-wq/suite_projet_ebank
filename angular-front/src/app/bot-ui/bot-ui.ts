@@ -3,6 +3,7 @@ import { AsyncPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MarkdownComponent } from 'ngx-markdown';
 import { EMPTY, Observable, catchError, finalize } from 'rxjs';
+import { Auth } from '../services/auth';
 import { Loading } from '../services/loading';
 
 @Component({
@@ -17,6 +18,7 @@ export class BotUi {
   errorMessage: string | null = null;
 
   readonly loadservice = inject(Loading);
+  private readonly auth = inject(Auth);
   private readonly conversationId = crypto.randomUUID();
 
   askAgent(): void {
@@ -47,10 +49,14 @@ export class BotUi {
 
       void (async () => {
         try {
+          const token = await this.auth.token();
           const response = await fetch(
             `http://localhost:9999/ebank-bot/chat-stream?${params.toString()}`,
             {
-              headers: { Accept: 'text/event-stream' },
+              headers: {
+                Accept: 'text/event-stream',
+                ...(token ? { Authorization: `Bearer ${token}` } : {}),
+              },
               signal: abortController.signal,
             },
           );

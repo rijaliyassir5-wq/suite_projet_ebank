@@ -13,10 +13,13 @@
     }
 
     <div class="row g-3 mb-4">
-      <div class="col-md-2">
-        <label class="form-label">Client ID</label>
-        <input class="form-control" type="number" [(ngModel)]="form.customerId" />
-      </div>
+      <!-- A logged-in client always requests for themselves: the server uses their own number. -->
+      @if (!auth.secured || auth.isConseiller()) {
+        <div class="col-md-2">
+          <label class="form-label">Client ID</label>
+          <input class="form-control" type="number" [(ngModel)]="form.customerId" />
+        </div>
+      }
       <div class="col-md-2">
         <label class="form-label">Montant</label>
         <input class="form-control" type="number" [(ngModel)]="form.amount" />

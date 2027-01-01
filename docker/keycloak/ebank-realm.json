@@ -13,6 +13,18 @@
       { "name": "CONSEILLER", "description": "Conseiller bancaire" }
     ]
   },
+  "components": {
+    "org.keycloak.userprofile.UserProfileProvider": [
+      {
+        "providerId": "declarative-user-profile",
+        "config": {
+          "kc.user.profile.config": [
+            "{\"attributes\": [{\"name\": \"username\", \"validations\": {\"length\": {\"min\": 3, \"max\": 255}}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}}, {\"name\": \"email\", \"validations\": {\"email\": {}}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}}, {\"name\": \"firstName\", \"validations\": {}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}}, {\"name\": \"lastName\", \"validations\": {}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}}, {\"name\": \"customerId\", \"displayName\": \"Numéro client EBank\", \"validations\": {\"integer\": {\"min\": 1}}, \"permissions\": {\"view\": [\"admin\"], \"edit\": [\"admin\"]}}]}"
+          ]
+        }
+      }
+    ]
+  },
   "clients": [
     {
       "clientId": "angular-front",
@@ -30,8 +42,22 @@
         "+"
       ],
       "attributes": {
-        "pkce.code.challenge.method": "S256"
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "+"
       },
+      "protocolMappers": [
+        {
+          "name": "customerId",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "customerId",
+            "claim.name": "customerId",
+            "jsonType.label": "long",
+            "access.token.claim": "true"
+          }
+        }
+      ],
       "protocol": "openid-connect"
     },
     {
@@ -57,6 +83,19 @@
       "credentials": [
         { "type": "password", "value": "client", "temporary": false }
       ],
+      "attributes": { "customerId": ["1"] },
+      "realmRoles": ["CLIENT"]
+    },
+    {
+      "username": "client2",
+      "enabled": true,
+      "email": "client2@ebank.local",
+      "firstName": "Iman",
+      "lastName": "Client",
+      "credentials": [
+        { "type": "password", "value": "client", "temporary": false }
+      ],
+      "attributes": { "customerId": ["2"] },
       "realmRoles": ["CLIENT"]
     },
     {

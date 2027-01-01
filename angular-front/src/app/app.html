@@ -18,18 +18,27 @@
             <a class="nav-link" routerLink="/analytics" routerLinkActive="active">Analytics</a>
           </li>
         }
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/bot" routerLinkActive="active">Assistant IA</a>
-        </li>
+        @if (auth.canUseAssistant()) {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/bot" routerLinkActive="active">Assistant IA</a>
+          </li>
+        }
       </ul>
       <div class="d-flex align-items-center gap-2">
-        <span class="text-light small">Rôle (démo / Keycloak)</span>
-        <select class="form-select form-select-sm w-auto"
-                [value]="auth.role()"
-                (change)="setRole($any($event.target).value)">
-          <option value="CLIENT">Client</option>
-          <option value="CONSEILLER">Conseiller</option>
-        </select>
+        @if (auth.secured) {
+          <span class="text-light small">
+            {{ auth.username() }} ({{ auth.isConseiller() ? 'Conseiller' : 'Client' }})
+          </span>
+          <button class="btn btn-outline-light btn-sm" (click)="auth.logout()">Se déconnecter</button>
+        } @else {
+          <label class="text-light small" for="demo-role">Rôle (démo)</label>
+          <select id="demo-role" class="form-select form-select-sm w-auto"
+                  [value]="auth.role()"
+                  (change)="setRole($any($event.target).value)">
+            <option value="CLIENT">Client</option>
+            <option value="CONSEILLER">Conseiller</option>
+          </select>
+        }
       </div>
     </div>
   </div>
